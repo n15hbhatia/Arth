@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: arth, POSTGRES_PASSWORD: arth, POSTGRES_DB: arth }
+    volumes: [pgdata:/var/lib/postgresql/data, ./backend/app/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U arth"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://arth:arth@db:5432/arth
+      ARTH_UPLOAD_DIR: /data/uploads
+    volumes: [uploads:/data/uploads]
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8000:8000"]
+  web:
+    build: ./frontend
+    environment: { BACKEND_URL: "http://api:8000" }
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes: { pgdata: {}, uploads: {} }
