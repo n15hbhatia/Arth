@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
-import { api } from "../lib/api";
+import { api, PREVIEW } from "../lib/api";
+import { go, useHashPath } from "../lib/nav";
+import PreviewRouter from "./PreviewRouter";
 
 const NAV = [
   { href: "/", label: "Dashboard", key: "D" },
@@ -17,8 +19,11 @@ const NAV = [
 ];
 
 export default function Shell({ children }: { children: ReactNode }) {
-  const path = usePathname();
-  const router = useRouter();
+  const nextPath = usePathname();
+  const hashPath = useHashPath();
+  const path = PREVIEW ? hashPath : nextPath;
+  const nextRouter = useRouter();
+  const router = { push: (h: string) => (PREVIEW ? go(h) : nextRouter.push(h)) };
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<any[]>([]);
   const [health, setHealth] = useState<any>(null);
@@ -86,9 +91,9 @@ export default function Shell({ children }: { children: ReactNode }) {
               </div>
             )}
           </div>
-          <div className="ml-auto text-[11px] text-faint">Every figure shows its source and freshness</div>
+          <div className="ml-auto text-[11px] text-faint">{PREVIEW ? "Read-only preview · snapshot of synthetic demo data" : "Every figure shows its source and freshness"}</div>
         </div>
-        <main>{children}</main>
+        <main>{PREVIEW ? <PreviewRouter path={path} /> : children}</main>
       </div>
     </div>
   );

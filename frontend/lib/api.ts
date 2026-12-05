@@ -1,7 +1,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { previewApi } from "./preview";
+
+export const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
 
 export async function api<T = any>(path: string, init?: RequestInit): Promise<T> {
+  if (PREVIEW) return previewApi(path, init) as Promise<T>;
   const res = await fetch(`/api${path}`, {
     ...init,
     headers: init?.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json", ...(init?.headers || {}) } : init?.headers,

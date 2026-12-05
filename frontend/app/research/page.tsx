@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Badge, Button, FreshBadge, PageHeader } from "../../components/ui";
-import { api } from "../../lib/api";
+import { api, PREVIEW } from "../../lib/api";
+import { takePendingQuery } from "../../lib/nav";
 
 const SUGGESTIONS = [
   "Analyse DEMOCONS using Buffett and Lynch's frameworks",
@@ -31,7 +32,7 @@ function Chat() {
 
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
   useEffect(() => {
-    const q = sp.get("q");
+    const q = PREVIEW ? takePendingQuery() : sp.get("q");
     if (q && !started.current) { started.current = true; send(q); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);

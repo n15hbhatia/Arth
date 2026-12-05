@@ -21,7 +21,7 @@ function macroImplications(m: any): { fact: string; read: string }[] {
   return out;
 }
 
-export default function Dashboard() {
+export default function DashboardView() {
   const mk = useApi("/market/overview");
   const pf = useApi("/portfolio/analysis");
   const wl = useApi<any[]>("/watchlist");

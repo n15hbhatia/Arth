@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { use, useState } from "react";
+import { useState } from "react";
 import { Bars, Lines, PriceChart } from "../../../components/charts";
 import { Badge, Button, ErrorBox, FreshBadge, Loading, PageHeader, Panel, ScoreBar, ScoreCell, SourceList, Stat, SyntheticBanner } from "../../../components/ui";
 import { api, useApi } from "../../../lib/api";
@@ -13,8 +13,7 @@ const CAT_KIND: Record<string, string> = {
   "Avoid or insufficient evidence": "neutral",
 };
 
-export default function StockPage({ params }: { params: Promise<{ symbol: string }> }) {
-  const { symbol } = use(params);
+export default function StockView({ symbol }: { symbol: string }) {
   const { data: r, error, loading } = useApi(`/companies/${symbol}/report`, [symbol]);
   const [msg, setMsg] = useState<string | null>(null);
   if (loading) return <Loading what={`Building research report for ${symbol}`} />;
