@@ -9,7 +9,7 @@ backend/uploads/
 # Node / Next.js
 node_modules/
 .next/
-out/
+/out/
 *.tsbuildinfo
 
 # Secrets
